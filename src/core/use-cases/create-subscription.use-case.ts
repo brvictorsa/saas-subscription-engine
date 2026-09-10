@@ -17,7 +17,7 @@ export class CreateSubscriptionUseCase {
     ) {}
 
     async execute(input: CreateSubscriptionInputDto): Promise<void> {
-        const subscription = new Subscription(
+        const subscription = Subscription.create(
             input.id,
             input.customerId,
             input.planId,
