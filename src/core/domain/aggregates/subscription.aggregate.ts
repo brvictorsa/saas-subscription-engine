@@ -8,10 +8,10 @@ export class Subscription {
     private _domainEvents: DomainEvent[] = [];
 
     constructor(
-        private readonly id: string,
-        private readonly customerId: string,
-        private readonly planId: string,
-        private readonly nextBillingDate: Date,
+        public readonly id: string,
+        public readonly customerId: string,
+        public readonly planId: string,
+        public readonly nextBillingDate: Date,
         status?: SubscriptionStatus
     ) {
         this._status = status ?? SubscriptionStatus.TRIAL;
@@ -42,10 +42,6 @@ export class Subscription {
         if(this._status === SubscriptionStatus.CANCELED){
             throw new Error("Subscription is already canceled.");
         }
-    }
-
-    public get subscriptionId(): string {
-        return this.id;
     }
 
     public get status(): SubscriptionStatus {
