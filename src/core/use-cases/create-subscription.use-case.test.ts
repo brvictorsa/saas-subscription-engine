@@ -5,7 +5,7 @@ import { InMemoryEventDispatcherFake } from '../ports/fakes/in-memory-event-disp
 import { SubscriptionCreatedEvent } from '../domain/events/subscription-created.event.js';
 import { SubscriptionStatus } from '../domain/value-objects/subscription-status.vo.js';
 
-describe('CreateSubscriptionUseCase', () => {
+describe('CreateSubscriptionUseCase Unit Tests', () => {
     let subscriptionRepository: InMemorySubscriptionRepositoryFake;
     let eventDispatcher: InMemoryEventDispatcherFake;
     let sut : CreateSubscriptionUseCase;
