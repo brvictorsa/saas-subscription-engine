@@ -5,7 +5,7 @@ export class InMemorySubscriptionRepositoryFake implements SubscriptionRepositor
     public subscriptions: Subscription[] = [];
     
     async save(subscription: Subscription): Promise<void> {
-        const index = this.subscriptions.findIndex(item => item.subscriptionId == subscription.subscriptionId);
+        const index = this.subscriptions.findIndex(item => item.id == subscription.id);
 
         if(index >= 0){
             this.subscriptions[index] = subscription;
