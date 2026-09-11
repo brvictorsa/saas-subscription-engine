@@ -1,6 +1,6 @@
-import { Subscription } from "@core/domain/aggregates/subscription.aggregate.js";
-import { SubscriptionRepositoryPort } from "@core/ports/subscription-repository.port.js";
-import { EventDispatcherPort } from "@core/ports/event-dispatcher.port.js";
+import { Subscription } from '../domain/aggregates/subscription.aggregate.js';
+import { SubscriptionRepositoryPort } from '../ports/subscription-repository.port.js';
+import { EventDispatcherPort } from '../ports/event-dispatcher.port.js';
 
 export interface CreateSubscriptionInputDto {
     id: string,
