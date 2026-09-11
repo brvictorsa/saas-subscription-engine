@@ -47,8 +47,7 @@ export class Subscription {
 
         this._status = SubscriptionStatus.CANCELED;
         this.addDomainEvent(
-            new SubscriptionCanceledEvent(this.id, this.customerId)   
-        );
+            new SubscriptionCanceledEvent(this.id, this.customerId));
     }
 
     public get status(): SubscriptionStatus {
