@@ -15,7 +15,7 @@ export class InMemorySubscriptionRepositoryFake implements SubscriptionRepositor
     }
 
     async findById(id: string): Promise<Subscription | null> {
-        const subscription = this.subscriptions.find(item => item.subscriptionId === id);
+        const subscription = this.subscriptions.find(item => item.id === id);
         return subscription ?? null;
     }
     
