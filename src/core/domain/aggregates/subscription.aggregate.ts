@@ -1,4 +1,4 @@
-import { SubscriptionStatus } from "../value-objects/ubscription-status.vo.js";
+import { SubscriptionStatus } from "../value-objects/subscription-status.vo.js";
 import { DomainEvent } from "../events/domain-event.interface.js";
 import { SubscriptionCreatedEvent } from "../events/subscription-created.event.js";
 

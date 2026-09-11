@@ -1,8 +1,8 @@
-import { InMemoryEventDispatcherFake } from "@core/ports/fakes/in-memory-event-dispatcher.fake.js";
+import { InMemoryEventDispatcherFake } from "@core/ports/fakes/in-memory-event-dispatcher.fake.js"; 
 import { InMemorySubscriptionRepositoryFake } from "@core/ports/fakes/in-memory-subscription-repository.fake.js";
 import { beforeEach, describe, it, expect } from "vitest";
 import { CreateSubscriptionUseCase } from "./create-subscription.use-case.js";
-import { SubscriptionStatus } from "@core/domain/value-objects/ubscription-status.vo.js";
+import { SubscriptionStatus } from "@core/domain/value-objects/subscription-status.vo.js";
 import { SubscriptionCreatedEvent } from "@core/domain/events/subscription-created.event.js";
 
 describe('CreateSubscriptionUseCase', () => {
