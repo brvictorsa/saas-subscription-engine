@@ -44,6 +44,10 @@ export class Subscription {
         }
     }
 
+    public get subscriptionId(): string {
+        return this.id;
+    }
+
     public get status(): SubscriptionStatus {
         return this._status;
     }
