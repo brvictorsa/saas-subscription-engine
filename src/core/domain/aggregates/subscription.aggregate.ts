@@ -1,6 +1,8 @@
 import { SubscriptionStatus } from "../value-objects/subscription-status.vo.js";
 import { DomainEvent } from "../events/domain-event.interface.js";
 import { SubscriptionCreatedEvent } from "../events/subscription-created.event.js";
+import { SubscriptionCanceledEvent } from "../events/subscription-canceled.event.js";
+
 
 export class Subscription {
 
@@ -42,6 +44,11 @@ export class Subscription {
         if(this._status === SubscriptionStatus.CANCELED){
             throw new Error("Subscription is already canceled.");
         }
+
+        this._status = SubscriptionStatus.CANCELED;
+        this.addDomainEvent(
+            new SubscriptionCanceledEvent(this.id, this.customerId)   
+        );
     }
 
     public get status(): SubscriptionStatus {
