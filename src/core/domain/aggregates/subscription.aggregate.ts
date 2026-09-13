@@ -2,8 +2,6 @@ import { SubscriptionStatus } from "../value-objects/subscription-status.vo.js";
 import { DomainEvent } from "../events/domain-event.interface.js";
 import { SubscriptionCreatedEvent } from "../events/subscription-created.event.js";
 import { SubscriptionCanceledEvent } from "../events/subscription-canceled.event.js";
-
-
 export class Subscription {
 
     private _status: SubscriptionStatus;
@@ -33,7 +31,7 @@ export class Subscription {
             nextBillingDate
         );
 
-        // Adds domain event
+        // Adds domain event 'created'
         subscription.addDomainEvent(
             new SubscriptionCreatedEvent(id, customerId, planId));
 
@@ -46,6 +44,8 @@ export class Subscription {
         }
 
         this._status = SubscriptionStatus.CANCELED;
+
+        //Adds domain event 'canceled'
         this.addDomainEvent(
             new SubscriptionCanceledEvent(this.id, this.customerId));
     }
