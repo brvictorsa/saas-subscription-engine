@@ -7,7 +7,7 @@ export class InMemoryEventDispatcherFake implements EventDispatcherPort {
 
     register(eventName: string, handler: EventHandlerPort): void {
         const currentHandlers = this.handlers.get(eventName) ?? [];
-        this.handlers.set(eventName, [...currentHandlers, handler];)
+        this.handlers.set(eventName, [...currentHandlers, handler]);
     }
     
     async dispatch(events: DomainEvent[]): Promise<void> {
