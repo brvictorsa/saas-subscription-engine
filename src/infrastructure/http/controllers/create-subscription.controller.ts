@@ -1,13 +1,13 @@
-import { Request, Response } from 'express';
+import { ControllerPort, HttpRequest, HttpResponse } from '../ports/http.types.port.js';
 import { CreateSubscriptionUseCase } from '@core/use-cases/create-subscription.use-case.js';
 
-export class CreateSubscriptionController {
+export class CreateSubscriptionController implements ControllerPort {
     
     constructor(private readonly createSubscriptionUseCase: CreateSubscriptionUseCase) {}
-
-    async handle(req: Request, res: Response): Promise<Response> {
+    
+    async handle(request: HttpRequest): Promise<HttpResponse> {
         try {
-            const { id, customerId, planId, nextBillingDate } = req.body;
+            const { id, customerId, planId, nextBillingDate } = request.body;
             
             await this.createSubscriptionUseCase.execute({
                 id,
@@ -16,10 +16,13 @@ export class CreateSubscriptionController {
                 nextBillingDate: new Date(nextBillingDate)
             });
 
-            return res.status(201).send();
+            return { statusCode: 201 };
 
         } catch (error: any) {
-            return res.status(400).json({ err: error.message });
+            return {
+                statusCode: 400,
+                body: { err: error.message }   
+            };
         }
     }
 }
