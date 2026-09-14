@@ -7,10 +7,10 @@ export interface SendEmail {
 }
 
 export class InMemoryGatewayNotificationFake implements NotificationGatewayPort {
-    public sentEmais: SendEmail[] = [];
+    public sentEmails: SendEmail[] = [];
     
     sendEmail(to: string, subject: string, body: string): Promise<void> {
-        this.sentEmais.push({ to, subject, body });
+        this.sentEmails.push({ to, subject, body });
 
         return Promise.resolve();
     }
