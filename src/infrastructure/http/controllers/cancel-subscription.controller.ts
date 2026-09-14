@@ -7,11 +7,11 @@ export class CancelSubscriptionUseCaseController {
 
     async handle(req: Request, res: Response): Promise<Response> {
         try {
-            const cancelationId = req.params.id;
+            const { id } = req.params;
 
-            if(cancelationId) throw new Error('Subscription id not found for cancelation.');
+            if(id) throw new Error('Subscription id not found for cancelation.');
 
-            await this.cancelSubscriptionUseCase.execute({ subscriptionId: cancelationId});
+            await this.cancelSubscriptionUseCase.execute({ subscriptionId: id});
 
             return res.status(200).json({ message: 'Subscription canceled successfully.'});
         } catch (error: any) {
