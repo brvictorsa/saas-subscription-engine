@@ -1,7 +1,7 @@
 import { ControllerPort, HttpRequest, HttpResponse } from '../ports/http.types.port.js';
 import { CancelSubscriptionUseCase } from '@core/use-cases/cancel-subscription.use-case.js';
 
-export class CancelSubscriptionUseCaseController implements ControllerPort {
+export class CancelSubscriptionController implements ControllerPort {
 
     constructor(private readonly cancelSubscriptionUseCase: CancelSubscriptionUseCase) {}
     
@@ -9,9 +9,9 @@ export class CancelSubscriptionUseCaseController implements ControllerPort {
         try {
             const { id } = request.params;
 
-            if(id) throw new Error('Subscription id not found for cancelation.');
+            if(!id) throw new Error('Subscription id not found for cancelation.');
 
-            await this.cancelSubscriptionUseCase.execute({ subscriptionId: id});
+            await this.cancelSubscriptionUseCase.execute({ subscriptionId: id });
 
             return {
                 statusCode: 200,
@@ -20,7 +20,7 @@ export class CancelSubscriptionUseCaseController implements ControllerPort {
         } catch (error: any) {
             return { 
                 statusCode: 400,
-                body: { err: error.message }
+                body: { error: error.message }
             }; 
         }
     }

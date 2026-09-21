@@ -6,7 +6,7 @@ export interface SendEmail {
     body: string
 }
 
-export class InMemoryGatewayNotificationFake implements NotificationGatewayPort {
+export class InMemoryNotificationGatewayFake implements NotificationGatewayPort {
     public sentEmails: SendEmail[] = [];
     
     sendEmail(to: string, subject: string, body: string): Promise<void> {
