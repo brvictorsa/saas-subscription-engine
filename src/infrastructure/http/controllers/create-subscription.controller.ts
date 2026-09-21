@@ -21,7 +21,7 @@ export class CreateSubscriptionController implements ControllerPort {
         } catch (error: any) {
             return {
                 statusCode: 400,
-                body: { err: error.message }   
+                body: { error: error.message }   
             };
         }
     }
