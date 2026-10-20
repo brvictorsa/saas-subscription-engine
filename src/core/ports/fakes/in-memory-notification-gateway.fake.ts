@@ -1,4 +1,4 @@
-import { NotificationGatewayPort } from "@core/ports/notification-gateway.port.js";
+import { NotificationGatewayPort } from "@core/ports/notification-gateway.port";
 
 export interface SendEmail {
     to: string,

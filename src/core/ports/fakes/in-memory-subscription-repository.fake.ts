@@ -1,5 +1,5 @@
-import { Subscription } from "@core/domain/aggregates/subscription.aggregate.js";
-import { SubscriptionRepositoryPort } from "@core/ports/subscription-repository.port.js";
+import { Subscription } from "@core/domain/aggregates/subscription.aggregate";
+import { SubscriptionRepositoryPort } from "@core/ports/subscription-repository.port";
 
 export class InMemorySubscriptionRepositoryFake implements SubscriptionRepositoryPort {
     public subscriptions: Subscription[] = [];

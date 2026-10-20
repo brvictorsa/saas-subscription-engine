@@ -1,6 +1,6 @@
-import { DomainEvent } from "@core/domain/events/domain-event.interface.js";
-import { EventDispatcherPort } from '@core/ports/event-dispatcher.port.js';
-import { EventHandlerPort } from "@core/ports/event-handler.port.js";
+import { DomainEvent } from "@core/domain/events/domain-event.interface";
+import { EventDispatcherPort } from '@core/ports/event-dispatcher.port';
+import { EventHandlerPort } from "@core/ports/event-handler.port";
 export class InMemoryEventDispatcherFake implements EventDispatcherPort {
     private handlers: Map<string, EventHandlerPort[]> = new Map();
     public dispatcherEvents: DomainEvent[] = [];
