@@ -1,7 +1,7 @@
 // Using 'express' adapter as router 
 import { Router } from 'express';
-import { ControllerPort } from '../ports/http.types.port.js';
-import { adaptExpressRoute } from '../adapters/express-route.adapter.js';
+import { ControllerPort } from '@infrastructure/http/ports/http.types.port';
+import { adaptExpressRoute } from '@infrastructure/http/adapters/express-route.adapter';
 
 export function createSubscriptionRouter(
     createController: ControllerPort,
