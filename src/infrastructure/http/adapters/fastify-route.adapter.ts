@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from "fastify";
-import { ControllerPort, HttpRequest } from "../ports/http.types.port.js";
+import { ControllerPort, HttpRequest } from '@infrastructure/http/ports/http.types.port';
 
 export const adaptFastifyRoute = (controller: ControllerPort) => {
     return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {

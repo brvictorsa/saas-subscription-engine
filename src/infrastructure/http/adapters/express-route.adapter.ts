@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { ControllerPort, HttpRequest } from "../ports/http.types.port.js";
+import { ControllerPort, HttpRequest } from '@infrastructure/http/ports/http.types.port';
 
 export const adaptExpressRoute = (controller: ControllerPort) => {
     return async(req: Request, res: Response): Promise<void> => {
