@@ -1,4 +1,4 @@
-import { Subscription } from "@core/domain/aggregates/subscription.aggregate.js";
+import { Subscription } from "@core/domain/aggregates/subscription.aggregate";
 
 export interface SubscriptionRepositoryPort {
     save(subscription: Subscription): Promise<void>,
