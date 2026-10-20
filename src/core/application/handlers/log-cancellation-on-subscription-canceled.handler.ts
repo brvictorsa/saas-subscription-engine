@@ -1,5 +1,5 @@
-import { EventHandlerPort } from "@core/ports/event-handler.port.js";
-import { SubscriptionCanceledEvent } from "@core/domain/events/subscription-canceled.event.js";
+import { EventHandlerPort } from "@core/ports/event-handler.port";
+import { SubscriptionCanceledEvent } from "@core/domain/events/subscription-canceled.event";
 
 export class LogCancellationOnSubscriptionCanceledHandler
  implements EventHandlerPort<SubscriptionCanceledEvent> {

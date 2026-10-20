@@ -1,6 +1,6 @@
-import { EventHandlerPort } from "@core/ports/event-handler.port.js";
-import { SubscriptionCreatedEvent } from "@core/domain/events/subscription-created.event.js";
-import { NotificationGatewayPort } from "@core/ports/notification-gateway.port.js";
+import { EventHandlerPort } from "@core/ports/event-handler.port";
+import { SubscriptionCreatedEvent } from "@core/domain/events/subscription-created.event";
+import { NotificationGatewayPort } from "@core/ports/notification-gateway.port";
 
 export class SendWelcomeEmailOnSubscriptionCreatedHandler 
     implements EventHandlerPort<SubscriptionCreatedEvent>{
