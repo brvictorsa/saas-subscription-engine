@@ -1,7 +1,8 @@
-import { SubscriptionStatus } from "../value-objects/subscription-status.vo.js";
-import { DomainEvent } from "../events/domain-event.interface.js";
-import { SubscriptionCreatedEvent } from "../events/subscription-created.event.js";
-import { SubscriptionCanceledEvent } from "../events/subscription-canceled.event.js";
+import { SubscriptionStatus } from '@core/domain/value-objects/subscription-status.vo';
+import { DomainEvent } from '@core/domain/events/domain-event.interface.js';
+import { SubscriptionCreatedEvent } from '@core/domain/events/subscription-created.event';
+import { SubscriptionCanceledEvent } from '@core/domain/events/subscription-canceled.event';
+
 export class Subscription {
 
     private _status: SubscriptionStatus;
