@@ -16,5 +16,9 @@
       "@infrastructure/*": ["./src/infrastructure/*"]
     }
   },
-  "include": ["src/**/*"]
+  "include": [
+    "src/core/**/*.ts",
+    "src/infrastructure/**/*.ts",
+  ],
+  // "include": ["src/**/*"]
 }
