@@ -1,5 +1,5 @@
-import { ControllerPort, HttpRequest, HttpResponse } from '../ports/http.types.port.js';
-import { CancelSubscriptionUseCase } from '@core/use-cases/cancel-subscription.use-case.js';
+import { ControllerPort, HttpRequest, HttpResponse } from '@infrastructure/http/ports/http.types.port';
+import { CancelSubscriptionUseCase } from '@core/use-cases/cancel-subscription.use-case';
 
 export class CancelSubscriptionController implements ControllerPort {
 

@@ -1,5 +1,5 @@
-import { ControllerPort, HttpRequest, HttpResponse } from '../ports/http.types.port.js';
-import { CreateSubscriptionUseCase } from '@core/use-cases/create-subscription.use-case.js';
+import { ControllerPort, HttpRequest, HttpResponse } from '@infrastructure/http/ports/http.types.port';
+import { CreateSubscriptionUseCase } from '@core/use-cases/create-subscription.use-case';
 
 export class CreateSubscriptionController implements ControllerPort {
     

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { CreateSubscriptionController } from "./create-subscription.controller.js";
-import { CreateSubscriptionUseCase, CreateSubscriptionInputDto } from "@core/use-cases/create-subscription.use-case.js";
-import { HttpRequest } from "../ports/http.types.port.js";
+import {CreateSubscriptionController } from '@infrastructure/http/controllers/create-subscription.controller';
+import { CreateSubscriptionUseCase, CreateSubscriptionInputDto } from "@core/use-cases/create-subscription.use-case";
+import { HttpRequest } from '@infrastructure/http/ports/http.types.port';
 
 describe('CreateSubscriptionController Unit Tests', () => {
     let createSubscriptionUseCaseMock: CreateSubscriptionUseCase;

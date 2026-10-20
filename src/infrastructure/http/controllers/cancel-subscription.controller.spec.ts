@@ -1,8 +1,7 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { CancelSubscriptionUseCase } from '@core/use-cases/cancel-subscription.use-case';
-import { CancelSubscriptionController } from './cancel-subscription.controller';
-import { HttpRequest } from '../ports/http.types.port';
-
+import { CancelSubscriptionController } from '@infrastructure/http/controllers/cancel-subscription.controller';
+import { HttpRequest } from '@infrastructure/http/ports/http.types.port';
 
 describe('CancelSubscriptionController Unit Test', () => {
     let cancelSubscriptionUseCaseMock: CancelSubscriptionUseCase;
