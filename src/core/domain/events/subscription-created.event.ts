@@ -1,4 +1,4 @@
-import { DomainEvent } from "./domain-event.interface.js";
+import { DomainEvent } from '@core/domain/events/domain-event.interface';
 
 export class SubscriptionCreatedEvent implements DomainEvent {
     public readonly dateTimeOccurred: Date;
