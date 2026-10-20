@@ -1,5 +1,5 @@
-import { SubscriptionRepositoryPort } from '../ports/subscription-repository.port.js';
-import { EventDispatcherPort } from '../ports/event-dispatcher.port.js';
+import { SubscriptionRepositoryPort } from '@core/ports/subscription-repository.port';
+import { EventDispatcherPort } from '@core/ports/event-dispatcher.port';
 
 export interface CancelSubscriptionInputDto {
     subscriptionId: string;
