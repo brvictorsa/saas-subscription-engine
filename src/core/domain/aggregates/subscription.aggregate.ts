@@ -1,5 +1,5 @@
 import { SubscriptionStatus } from '@core/domain/value-objects/subscription-status.vo';
-import { DomainEvent } from '@core/domain/events/domain-event.interface.js';
+import { DomainEvent } from '@core/domain/events/domain-event.interface';
 import { SubscriptionCreatedEvent } from '@core/domain/events/subscription-created.event';
 import { SubscriptionCanceledEvent } from '@core/domain/events/subscription-canceled.event';
 
