@@ -15,12 +15,14 @@
     "forceConsistentCasingInFileNames": true,
     "paths": {
       "@core/*": ["./src/core/*"],
-      "@infrastructure/*": ["./src/infrastructure/*"]
+      "@infrastructure/*": ["./src/infrastructure/*"],
+      "@prisma/*": ["./src/prisma/*"]
     },
     "resolveJsonModule": true
   },
   "include": [
     "src/core/**/*.ts",
     "src/infrastructure/**/*.ts",
+    "src/prisma/**/*.ts"
   ]
 }
