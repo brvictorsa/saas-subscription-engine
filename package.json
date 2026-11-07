@@ -16,6 +16,7 @@
   "author": "Victor Santos",
   "license": "ISC",
   "devDependencies": {
+    "@prisma/cli": "^8.0.0-rc.33",
     "@prisma/cli-engine": "^0.9.0",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.2",
