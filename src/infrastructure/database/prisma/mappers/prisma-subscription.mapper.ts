@@ -4,7 +4,7 @@ import { Models } from "@prisma/contract";
 
 export type PrismaSubscription = Models.public_SubscriptionModel;
 
-export class SubscriptionPrismaMapper {
+export class PrismaSubscriptionMapper {
     static toDomain(raw: PrismaSubscription): Subscription {
         return new Subscription(
             raw.id,
