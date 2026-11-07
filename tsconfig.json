@@ -1,10 +1,12 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "esnext",
+    "module": "preserve",
     "moduleResolution": "bundler",
     "lib": ["ES2022"],
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "outDir": "./dist",
     "rootDir": "./src",
     "strict": true,
@@ -14,7 +16,8 @@
     "paths": {
       "@core/*": ["./src/core/*"],
       "@infrastructure/*": ["./src/infrastructure/*"]
-    }
+    },
+    "resolveJsonModule": true
   },
   "include": [
     "src/core/**/*.ts",

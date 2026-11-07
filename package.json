@@ -9,11 +9,14 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "postinstall": "prisma skills sync || exit 0",
+    "contract:emit": "prisma contract emit"
   },
   "author": "Victor Santos",
   "license": "ISC",
   "devDependencies": {
+    "@prisma/cli-engine": "^0.9.0",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.2",
     "prisma": "^8.0.0-rc.33",
@@ -24,6 +27,8 @@
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "^8.0.0-rc.23",
+    "dotenv": "^18.0.9",
     "express": "^5.2.1",
     "fastify": "^5.12.4"
   }

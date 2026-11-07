@@ -1,0 +1,13 @@
+// use prisma-8
+
+model SubscriptionModel {
+  id              String    @id
+  customerId      String    @map("customer_id")
+  planId          String    @map("plan_id")
+  status          String
+  nextBillingDate DateTime  @map("next_billing_date")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @map("updated_at")
+
+  @@map("subscriptions")
+}
