@@ -32,12 +32,15 @@ export interface StartedServer {
     server: Server;
 }
 
-export function startServer(port: number | string = process.env.PORT ?? 3000): StartedServer {
+export async function startServer(port: number | string = process.env.PORT ?? 3000): Promise<StartedServer> {
     
     // App
     const app = express();
     app.use(express.json());
-    
+
+    //Conect
+    await prisma.connect();
+
     // 1. Concrete Adapters
     const subscriptionRepository = new PrismaSubscriptionRepositoryAdapter(prisma);
     const eventDispatcher = new InMemoryEventDispatcherFake();
