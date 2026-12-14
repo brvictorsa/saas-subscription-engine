@@ -12,13 +12,13 @@ export class PrismaSubscriptionRepositoryAdapter implements SubscriptionReposito
     async save(subscription: Subscription): Promise<void> {
         const data = PrismaSubscriptionMapper.toPersistence(subscription);
         const operationDate = new Date();
-
+        
         await this.prismaDb.orm.public.SubscriptionModel.upsert({
             create: {
                 id: data.id,
                 customerId: data.customerId,
                 planId: data.planId,
-                nextBillingDate: data.nextBillingDate,
+                nextBillingDate: new Date(data.nextBillingDate),
                 status: 'TRIAL',
                 createdAt: operationDate,
                 updatedAt: operationDate,
@@ -26,7 +26,7 @@ export class PrismaSubscriptionRepositoryAdapter implements SubscriptionReposito
             update: {
                 customerId: data.customerId,
                 planId: data.planId,
-                nextBillingDate: data.nextBillingDate
+                nextBillingDate: new Date(data.nextBillingDate)
             },
             conflictOn: {
                 id: data.id
