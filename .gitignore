@@ -2,3 +2,9 @@ node_modules/
 
 dist/
 .env
+
+migrations
+.agents
+.claude
+.cursor
+.devin
