@@ -1,15 +1,16 @@
-import { db } from "@prisma/db";
+// import { db } from "@prisma/db";
+import { prisma } from '@infrastructure/database/prisma/prisma-client'; 
 import { describe, it, expect } from "vitest";
  
 describe('Prisma PostgreSQL Connection', () => {
     it('should successfully connect and execute a raw query on PostgreSQL', async () => {
         
-        const queryConnect = db.raw
+        const queryConnect = prisma.raw
             .sql`SELECT 1 as connected`
             .returnsRow({ connected: "pg/int8number@1" })
             .build()
         
-        const result = await db.query(queryConnect);
+        const result = await prisma.query(queryConnect);
         
         expect(result).toBeDefined();
         expect(result).toHaveLength(1);
