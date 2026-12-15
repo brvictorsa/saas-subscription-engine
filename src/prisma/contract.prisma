@@ -6,8 +6,8 @@ model SubscriptionModel {
   planId          String    @map("plan_id")
   status          String
   nextBillingDate DateTime  @map("next_billing_date")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @map("updated_at")
+  createdAt       TimestamptzJsDate(3)  @default(now()) @map("created_at")
+  updatedAt       TimestamptzJsDate(3)  @map("updated_at")
 
   @@map("subscriptions")
 }
