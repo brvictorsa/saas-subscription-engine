@@ -24,7 +24,8 @@
     "src/*.ts",
     "src/core/**/*.ts",
     "src/infrastructure/**/*.ts",
-    "src/prisma/**/*.ts"
+    "src/prisma/**/*.ts",
+    "src/tests/**/*.ts",
   ],
   "exclude": [
     "node_modules",
