@@ -9,7 +9,10 @@ import { PrismaSubscriptionRepositoryAdapter } from '@infrastructure/database/pr
 import { CreateSubscriptionUseCase } from '@core/use-cases/create-subscription.use-case';
 import { CancelSubscriptionUseCase } from '@core/use-cases/cancel-subscription.use-case';
 
-import { InMemoryEventDispatcherFake } from '@core/ports/fakes/in-memory-event-dispatcher.fake';
+// Messaging (RabbitMQ)
+import { RabbitMqDispatcherConfig, RabbitMqEventDispatcherAdapter } from '@infrastructure/messaging/rabbitmq/rabbitmq-event-dispatcher.adapter';
+
+// Notification gateway
 import { InMemoryNotificationGatewayFake } from '@core/ports/fakes/in-memory-notification-gateway.fake';
 
 // Application services
@@ -30,6 +33,7 @@ import { createSubscriptionRouter } from '@infrastructure/http/routes/subscripti
 export interface StartedServer {
     app: Express;
     server: Server;
+    eventDispatcher: RabbitMqEventDispatcherAdapter
 }
 
 export async function startServer(port: number | string = process.env.PORT ?? 3000): Promise<StartedServer> {
@@ -42,16 +46,20 @@ export async function startServer(port: number | string = process.env.PORT ?? 30
     await prisma.connect();
 
     // 1. Concrete Adapters
-    const subscriptionRepository = new PrismaSubscriptionRepositoryAdapter(prisma);
-    const eventDispatcher = new InMemoryEventDispatcherFake();
+    const subscriptionRepository = new PrismaSubscriptionRepositoryAdapter(prisma);  
+
+    const eventDispatcher = new RabbitMqEventDispatcherAdapter({
+        url: process.env.RABBITMQ_URL ?? 'amqp://localhost:5672',
+        exchange: process.env.RABBITMQ_EXCHANGE ?? 'saas.subscription.events',
+        exchangeType: 'topic',
+    });
+    await eventDispatcher.connect();
+
     const notificationGateway = new InMemoryNotificationGatewayFake();
     
     // 2. Handlers register
     const welcomeEmail = new SendWelcomeEmailOnSubscriptionCreatedHandler(notificationGateway);
     const logCancellationHandler = new LogCancellationOnSubscriptionCanceledHandler();
-    
-    eventDispatcher.register(SubscriptionCreatedEvent.name, welcomeEmail);
-    eventDispatcher.register(SubscriptionCanceledEvent.name, logCancellationHandler);
     
     // 3. Use cases
     const createSubscriptionUseCase = new CreateSubscriptionUseCase(subscriptionRepository, eventDispatcher);
@@ -69,5 +77,5 @@ export async function startServer(port: number | string = process.env.PORT ?? 30
         console.log(`Saas Subscription server running on http://localhost:${port}`);
     });
 
-    return { app, server };
+    return { app, server, eventDispatcher };
 }
