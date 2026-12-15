@@ -18,7 +18,7 @@ export class PrismaSubscriptionRepositoryAdapter implements SubscriptionReposito
                 id: data.id,
                 customerId: data.customerId,
                 planId: data.planId,
-                nextBillingDate: new Date(data.nextBillingDate),
+                nextBillingDate: data.nextBillingDate,
                 status: 'TRIAL',
                 createdAt: operationDate,
                 updatedAt: operationDate,
@@ -26,7 +26,9 @@ export class PrismaSubscriptionRepositoryAdapter implements SubscriptionReposito
             update: {
                 customerId: data.customerId,
                 planId: data.planId,
-                nextBillingDate: new Date(data.nextBillingDate)
+                nextBillingDate: data.nextBillingDate,
+                status: data.status,
+                updatedAt: new Date()
             },
             conflictOn: {
                 id: data.id
