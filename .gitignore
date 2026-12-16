@@ -3,6 +3,8 @@
 .cursor
 .devin
 
+docs/
+
 dist/
 
 node_modules/
