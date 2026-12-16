@@ -1,7 +1,7 @@
 import amqp, { Channel, ChannelModel } from 'amqplib';
 import { DomainEvent } from '@core/domain/events/domain-event.interface';
 import { EventDispatcherPort } from '@core/ports/event-dispatcher.port';
-
+import { assertSubscriptionQueues } from '@infrastructure/messaging/rabbitmq/rabbitmq-queues.config';
 export interface RabbitMqDispatcherConfig {
     url: string;
     exchange: string;
@@ -22,11 +22,52 @@ export class RabbitMqEventDispatcherAdapter implements EventDispatcherPort {
             return; 
         }
 
+        // Connection and listeners
+        console.log('[RabbitMQ] Connecting...');        
         const connection = await amqp.connect(this.config.url);
+
+        console.log('[RabbitMQ] Adding listeners to connection...');
+        connection.on('error', (err) => {
+            console.log('[RabbitMQ] Connection Error: ', err.message);
+            this.connection = null;
+            this.channel = null;
+        });
+
+        connection.on('close', () => {
+            console.warn('[RabbitMQ] Connection closed')
+            this.connection = null;
+            this.channel = null;
+        });
+
+        // Channel and listeners
+        console.log('[RabbitMQ] Creating channel...');
         const channel = await connection.createChannel();
 
+        channel.on('error', (err) => {
+            console.log('[RabbitMQ] Channel error: ', err.message);
+            this.channel = null;
+        });
+
+        channel.on('close', () => {
+            console.warn('[RabbitMQ] Channel closed');
+            this.channel = null;
+        });
+
+        // Binding queues with default SUBSCRIPTION_EVENT_QUEUES
+        console.log('[RabbitMQ] Binding queues...');
+        await assertSubscriptionQueues(
+            channel, 
+            this.config.exchange,
+            this.config.exchangeType ?? 'topic',             
+        );
+
+        // Setting up
         this.connection = connection;
         this.channel = channel;
+
+        console.log(
+            `[RabbitMQ] Connected to ${this.config.url} | Exchange "${this.config.exchange}" (${this.exchangeType}) ready`
+        );
     }
 
     public async dispatch(events: DomainEvent[]): Promise<void> {
@@ -39,6 +80,11 @@ export class RabbitMqEventDispatcherAdapter implements EventDispatcherPort {
         if(!this.channel){
             throw new Error('RabbitMQ channel is not initialized.');
         }
+
+        // Ensure the exchange exists on active channel before publishing 
+        await this.channel.assertExchange(this.config.exchange, this.exchangeType, {
+            durable: true,
+        });
 
         for(const event of events){
             // Event name as routing key
@@ -56,6 +102,8 @@ export class RabbitMqEventDispatcherAdapter implements EventDispatcherPort {
             );
 
             // Publish on queue
+            console.log(`'[RabbitMQ] Publishing on exchange "${this.config.exchange}" with routing key "${routingKey}"`);
+
             this.channel.publish(this.config.exchange, routingKey, payload, {
                 persistent: true,
                 contentType: 'application/json',
@@ -65,10 +113,16 @@ export class RabbitMqEventDispatcherAdapter implements EventDispatcherPort {
     }
     
     public async disconnect(): Promise<void> {
-        await this.channel?.close();
-        await this.connection?.close();
+        try {
+            await this.channel?.close();
+        } finally {
+            this.channel = null;
+        }
 
-        this.channel = null;
-        this.connection = null;
+        try {            
+            await this.connection?.close();
+        } finally {
+            this.connection = null;
+        }
     }
 }
