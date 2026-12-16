@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { Express } from 'express';
 import { Server } from 'http';
 
@@ -49,7 +50,7 @@ export async function startServer(port: number | string = process.env.PORT ?? 30
     const subscriptionRepository = new PrismaSubscriptionRepositoryAdapter(prisma);  
 
     const eventDispatcher = new RabbitMqEventDispatcherAdapter({
-        url: process.env.RABBITMQ_URL ?? 'amqp://localhost:5672',
+        url: process.env.RABBITMQ_URL ?? 'amqp://localhost:5672/saas_subscription_dev',
         exchange: process.env.RABBITMQ_EXCHANGE ?? 'saas.subscription.events',
         exchangeType: 'topic',
     });
@@ -74,7 +75,7 @@ export async function startServer(port: number | string = process.env.PORT ?? 30
     
     // Server
     const server = app.listen(port, () => {
-        console.log(`Saas Subscription server running on http://localhost:${port}`);
+        console.log(`\n 🚀 Saas Subscription server running on http://localhost:${port}`);
     });
 
     return { app, server, eventDispatcher };
