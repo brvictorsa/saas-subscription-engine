@@ -1,9 +1,14 @@
-import { it, describe, expect, vi, beforeEach } from "vitest";
+import 'dotenv/config';
 import amqp from 'amqplib';
-import { RabbitMqEventDispatcherAdapter, RabbitMqDispatcherConfig } from "./rabbitmq-event-dispatcher.adapter"; 
+import { it, describe, expect, vi, beforeEach } from "vitest";
+import { RabbitMqEventDispatcherAdapter, RabbitMqDispatcherConfig } from '@infrastructure/messaging/rabbitmq/rabbitmq-event-dispatcher.adapter';
 import { DomainEvent } from "@core/domain/events/domain-event.interface";
+import { assertSubscriptionQueues } from '@infrastructure/messaging/rabbitmq/rabbitmq-queues.config';
 
 vi.mock('amqplib');
+vi.mock('@infrastructure/messaging/rabbitmq/rabbitmq-queues.config', () => ({
+  assertSubscriptionQueues: vi.fn().mockResolvedValue(undefined),
+}));
 
 class DummySubscriptionCreatedEvent implements DomainEvent {
     public readonly dateTimeOccurred: Date;
@@ -22,13 +27,14 @@ class DummySubscriptionCreatedEvent implements DomainEvent {
 
 describe('RabbitMqEventDispatcher Unit Tests', () => {
     const config: RabbitMqDispatcherConfig = {
-        url: 'amqp://guest:guest@localhost:5672',
+        url: process.env.RABBITMQ_TEST_URL ?? 'amqp://guest:guest@localhost:5672/saas_subscription_dev',
         exchange: 'saas.subscriptions.events',
         exchangeType: 'topic', 
     };
 
     const mockChannel = {
         assertExchange: vi.fn().mockResolvedValue({}),
+        on: vi.fn(),
         publish: vi.fn().mockReturnValue(true),
         close: vi.fn().mockResolvedValue(undefined),
     };
@@ -36,12 +42,14 @@ describe('RabbitMqEventDispatcher Unit Tests', () => {
     const mockConnection = {
         createChannel: vi.fn().mockResolvedValue(mockChannel),
         close: vi.fn().mockResolvedValue(undefined),
+        on: vi.fn(),
     }
 
     let sut: RabbitMqEventDispatcherAdapter;
 
     beforeEach(() => {
         vi.clearAllMocks();
+
         vi.mocked(amqp.connect).mockResolvedValue(
             mockConnection as unknown as Awaited<ReturnType<typeof amqp.connect>>
         );
@@ -55,12 +63,26 @@ describe('RabbitMqEventDispatcher Unit Tests', () => {
 
         expect(amqp.connect).toHaveBeenCalledTimes(1);
         expect(amqp.connect).toHaveBeenCalledWith(config.url);
+
+        expect(mockConnection.on).toHaveBeenCalledWith('error', expect.any(Function));
+        expect(mockConnection.on).toHaveBeenCalledWith('close', expect.any(Function));
+
         expect(mockConnection.createChannel).toHaveBeenCalledTimes(1);
-        // expect(mockChannel.assertExchange).toHaveBeenCalledWith(
-        //     config.exchange,
-        //     'topic',
-        //     { durable: true }
-        // );
+        expect(mockChannel.on).toHaveBeenCalledWith('error', expect.any(Function));
+        expect(mockChannel.on).toHaveBeenCalledWith('close', expect.any(Function));
+
+        expect(assertSubscriptionQueues).toHaveBeenCalledTimes(1);
+        expect(assertSubscriptionQueues).toHaveBeenCalledWith(
+            mockChannel,
+            config.exchange,
+            'topic'
+        );
+
+        expect(mockChannel.assertExchange).toHaveBeenCalledWith(
+            config.exchange,
+            'topic',
+            { durable: true }
+        );
 
         expect(mockChannel.publish).toHaveBeenCalledTimes(1);
 
