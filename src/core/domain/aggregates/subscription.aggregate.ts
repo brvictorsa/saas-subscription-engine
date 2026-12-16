@@ -1,3 +1,4 @@
+import { v7 as uuidv7 } from 'uuid';
 import { SubscriptionStatus } from '@core/domain/value-objects/subscription-status.vo';
 import { DomainEvent } from '@core/domain/events/domain-event.interface';
 import { SubscriptionCreatedEvent } from '@core/domain/events/subscription-created.event';
@@ -19,14 +20,15 @@ export class Subscription {
     }
 
     static create(
-        id: string,
+        id: string | null,
         customerId: string,
         planId: string,
         nextBillingDate: Date
     ): Subscription {
 
+        const generatedId = id ?? uuidv7();
         const subscription = new Subscription(
-            id,
+            generatedId,
             customerId,
             planId,
             nextBillingDate
@@ -34,7 +36,7 @@ export class Subscription {
 
         // Adds domain event 'created'
         subscription.addDomainEvent(
-            new SubscriptionCreatedEvent(id, customerId, planId));
+            new SubscriptionCreatedEvent(generatedId, customerId, planId));
 
         return subscription;
     }
