@@ -1,6 +1,6 @@
 import { SubscriptionRepositoryPort } from '@core/ports/subscription-repository.port';
-import { EventDispatcherPort } from '@core/ports/event-dispatcher.port';
-
+import { UnitOfWorkPort } from '@core/ports/unit-of-work.port';
+import { mapDomainEventToOutboxInput } from '@core/ports/outbox.port';
 export interface CancelSubscriptionInputDto {
     subscriptionId: string;
 }
@@ -8,7 +8,7 @@ export interface CancelSubscriptionInputDto {
 export class CancelSubscriptionUseCase {
     constructor(
         private readonly subscriptionRepository: SubscriptionRepositoryPort,
-        private readonly eventDispatcher: EventDispatcherPort
+        private readonly unitOfWork: UnitOfWorkPort
     ){}
 
     async execute(input: CancelSubscriptionInputDto): Promise<void> {
@@ -20,8 +20,21 @@ export class CancelSubscriptionUseCase {
 
         subscription.cancel();
 
-        await this.subscriptionRepository.save(subscription);
-        await this.eventDispatcher.dispatch(subscription.domainEvents);
+        await this.unitOfWork.runInTransaction(
+            async ({ subscriptionRepository, outboxWriter}) => {
+                await subscriptionRepository.save(subscription);
+
+                const hasEvents = subscription.domainEvents.length > 0;
+
+                if(hasEvents){
+                    const outboxEvents = subscription.domainEvents.map(
+                        event => mapDomainEventToOutboxInput(event, 'subscription')
+                    );
+
+                    await outboxWriter.saveEvents(outboxEvents);
+                }
+            }
+        );
 
         subscription.clearEvents();
     }
