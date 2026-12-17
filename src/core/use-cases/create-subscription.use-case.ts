@@ -1,6 +1,6 @@
 import { Subscription } from '@core/domain/aggregates/subscription.aggregate';
-import { SubscriptionRepositoryPort } from '@core/ports/subscription-repository.port';
-import { EventDispatcherPort } from '@core/ports/event-dispatcher.port';
+import { UnitOfWorkPort } from '@core/ports/unit-of-work.port';
+import { mapDomainEventToOutboxInput } from '@core/ports/outbox.port';
 
 export interface CreateSubscriptionInputDto {
     id: string,
@@ -12,8 +12,7 @@ export interface CreateSubscriptionInputDto {
 export class CreateSubscriptionUseCase {
     
     constructor(
-        private readonly subscriptionRepository: SubscriptionRepositoryPort,
-        private readonly eventDispatcher: EventDispatcherPort
+        private readonly unitOfWork: UnitOfWorkPort
     ) {}
 
     async execute(input: CreateSubscriptionInputDto): Promise<void> {
@@ -24,9 +23,21 @@ export class CreateSubscriptionUseCase {
             input.nextBillingDate
         );
 
-        await this.subscriptionRepository.save(subscription);
+        await this.unitOfWork.runInTransaction(
+            async ({ subscriptionRepository, outboxWriter }) => {
+                await subscriptionRepository.save(subscription);
 
-        await this.eventDispatcher.dispatch(subscription.domainEvents);
+                const hasEvents = subscription.domainEvents.length > 0;
+
+                if(hasEvents){
+                    const outboxEvents = subscription.domainEvents.map(
+                        event => mapDomainEventToOutboxInput(event, 'subscription')
+                    );
+
+                    await outboxWriter.saveEvents(outboxEvents);
+                }
+            }
+        );
 
         subscription.clearEvents();
     }
