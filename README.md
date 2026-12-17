@@ -148,8 +148,8 @@ npm run test:watch
 # Executa testes unitários do dispatcher RabbitMQ isolados com mocks
 npx vitest run src/infrastructure/messaging/rabbitmq/rabbitmq-event-dispatcher.adapter.spec.ts
 
-# Executa o teste de integração 
-
+# Executa o teste de integração isolado
+RABBITMQ_TEST_URL="amqp://<user>:<password>@localhost:5672" npx vitest run src/infrastructure/messaging/rabbitmq/rabbitmq-event-dispatcher.adapter.integration.spec.ts
 
 ```
 
