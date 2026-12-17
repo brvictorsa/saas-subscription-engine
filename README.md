@@ -114,7 +114,8 @@ RABBITMQ_TEST_URL = ""
 npm install
 
 npx prisma contract emit                 
-npx prisma migrate dev --name init     
+npx prisma migration plan --name migration_description
+npx prisma db migrate  
 
 # Sempre que houver alterações no contrato (contract.prima), repita os 2 passos acima, emitindo o contrato e gerando a migration com as alterações.
 
