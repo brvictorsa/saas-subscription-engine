@@ -1,0 +1,51 @@
+[
+  {
+    "id": "table.subscription_outbox",
+    "label": "Create table \"subscription_outbox\"",
+    "summary": "Creates table \"subscription_outbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "subscription_outbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"subscription_outbox\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"subscription_outbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"subscription_outbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"subscription_outbox\"",
+        "sql": "CREATE TABLE \"public\".\"subscription_outbox\" (\n  \"aggregate_id\" character varying(255) NOT NULL,\n  \"aggregate_type\" character varying(100) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"event_type\" character varying(150) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"locked_at\" timestamptz(3),\n  \"locked_by\" character varying(150),\n  \"payload\" jsonb NOT NULL,\n  \"published_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"retry_count\" int4 DEFAULT 0 NOT NULL,\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"subscription_outbox_status_check_0790520b\" CHECK (\"status\" IN ('pending', 'published', 'failed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"subscription_outbox\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"subscription_outbox\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"subscription_outbox\""
+        }
+      }
+    ]
+  }
+]

@@ -23,8 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2ae9ee5336a4bbd8da7c2015c50fcbc771176c02169a6edebe463461f535bbd5'>;
-export type ExecutionHash = ExecutionHashBase<string>;
+  StorageHashBase<'65450db713d0916d69e8a94f458cc5bda8dbc56af35efb5ffaf93c0caab1f751'>;
+export type ExecutionHash =
+  ExecutionHashBase<'62017c630bd6a82090b92619e7248d63736add42beb3fc972d5c1546325afe48'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -274,7 +275,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly SubscriptionOutboxModel: {
+        readonly status: {
+          readonly output: 'pending' | 'published' | 'failed';
+          readonly input: 'pending' | 'published' | 'failed';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -291,7 +303,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly subscription_outbox: {
+      readonly status: {
+        readonly output: 'pending' | 'published' | 'failed';
+        readonly input: 'pending' | 'published' | 'failed';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -318,11 +339,26 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['SubscriptionModel']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
+  export type public_SubscriptionOutboxModel = {
+    aggregateId: FieldOutputTypes['public']['SubscriptionOutboxModel']['aggregateId'];
+    aggregateType: FieldOutputTypes['public']['SubscriptionOutboxModel']['aggregateType'];
+    createdAt: FieldOutputTypes['public']['SubscriptionOutboxModel']['createdAt'];
+    eventType: FieldOutputTypes['public']['SubscriptionOutboxModel']['eventType'];
+    id: FieldOutputTypes['public']['SubscriptionOutboxModel']['id'];
+    lockedAt: FieldOutputTypes['public']['SubscriptionOutboxModel']['lockedAt'];
+    lockedBy: FieldOutputTypes['public']['SubscriptionOutboxModel']['lockedBy'];
+    payload: FieldOutputTypes['public']['SubscriptionOutboxModel']['payload'];
+    publishedAt: FieldOutputTypes['public']['SubscriptionOutboxModel']['publishedAt'];
+    retryCount: FieldOutputTypes['public']['SubscriptionOutboxModel']['retryCount'];
+    status: FieldOutputTypes['public']['SubscriptionOutboxModel']['status'];
+    readonly [RelationKeys]?: never;
+  };
 }
 
 export declare const models: {
   public: {
     SubscriptionModel: Models.public_SubscriptionModel;
+    SubscriptionOutboxModel: Models.public_SubscriptionOutboxModel;
   };
 };
 
@@ -344,6 +380,116 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly subscription_outbox: {
+              columns: {
+                readonly aggregate_id: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 255 };
+                  readonly many: false;
+                };
+                readonly aggregate_type: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 100 };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly event_type: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 150 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locked_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly locked_by: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 150 };
+                  readonly many: false;
+                };
+                readonly payload: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly published_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly retry_count: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_subscription_outbox_aggregate_id_e07a2b46';
+                  readonly prefix: 'idx_subscription_outbox_aggregate_id';
+                  readonly columns: readonly ['aggregate_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_subscription_outbox_status_created_at_1bbe8adf';
+                  readonly prefix: 'idx_subscription_outbox_status_created_at';
+                  readonly columns: readonly ['status', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'idx_subscription_outbox_status_locked_at_aba4e192';
+                  readonly prefix: 'idx_subscription_outbox_status_locked_at';
+                  readonly columns: readonly ['status', 'locked_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly subscriptions: {
               columns: {
                 readonly created_at: {
@@ -399,6 +545,12 @@ type ContractBase = Omit<
               foreignKeys: readonly [];
             };
           };
+          readonly valueSet: {
+            readonly SubscriptionOutBoxStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pending', 'published', 'failed'];
+            };
+          };
         };
       };
     };
@@ -409,6 +561,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly subscription_outbox: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SubscriptionOutboxModel';
+    };
     readonly subscriptions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SubscriptionModel';
@@ -476,6 +632,117 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SubscriptionOutboxModel: {
+            readonly fields: {
+              readonly aggregateId: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
+              readonly aggregateType: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 100 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly eventType: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 150 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly lockedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly lockedBy: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 150 };
+                };
+              };
+              readonly payload: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly publishedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly retryCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'subscription_outbox';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly aggregateId: { readonly column: 'aggregate_id' };
+                readonly aggregateType: { readonly column: 'aggregate_type' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly eventType: { readonly column: 'event_type' };
+                readonly id: { readonly column: 'id' };
+                readonly lockedAt: { readonly column: 'locked_at' };
+                readonly lockedBy: { readonly column: 'locked_by' };
+                readonly payload: { readonly column: 'payload' };
+                readonly publishedAt: { readonly column: 'published_at' };
+                readonly retryCount: { readonly column: 'retry_count' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+        };
+        readonly enum: {
+          readonly SubscriptionOutBoxStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Pending'; readonly value: 'pending' },
+              { readonly name: 'Published'; readonly value: 'published' },
+              { readonly name: 'Failed'; readonly value: 'failed' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly SubscriptionOutBoxStatus: readonly [
+            { readonly name: 'Pending'; readonly value: 'pending' },
+            { readonly name: 'Published'; readonly value: 'published' },
+            { readonly name: 'Failed'; readonly value: 'failed' },
+          ];
         };
       };
     };
@@ -509,6 +776,21 @@ type ContractBase = Omit<
     };
   };
   readonly extensions: {};
+  readonly execution: {
+    readonly executionHash: ExecutionHash;
+    readonly mutations: {
+      readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'subscription_outbox';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+      ];
+    };
+  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };

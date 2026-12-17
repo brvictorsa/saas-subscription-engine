@@ -1,0 +1,195 @@
+[
+  {
+    "id": "table.subscription_outbox",
+    "label": "Create table \"subscription_outbox\"",
+    "summary": "Creates table \"subscription_outbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "subscription_outbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"subscription_outbox\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"subscription_outbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"subscription_outbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"subscription_outbox\"",
+        "sql": "CREATE TABLE \"public\".\"subscription_outbox\" (\n  \"aggregate_id\" character varying(255) NOT NULL,\n  \"aggregate_type\" character varying(100) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"event_type\" character varying(150) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"locked_at\" timestamptz(3),\n  \"locked_by\" character varying(150),\n  \"payload\" jsonb NOT NULL,\n  \"published_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"retry_count\" int4 DEFAULT 0 NOT NULL,\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"subscription_outbox_status_check_0790520b\" CHECK (\"status\" IN ('pending', 'published', 'failed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"subscription_outbox\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"subscription_outbox\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"subscription_outbox\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.subscription_outbox.idx_subscription_outbox_aggregate_id_e07a2b46",
+    "label": "Create index \"idx_subscription_outbox_aggregate_id_e07a2b46\" on \"subscription_outbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "idx_subscription_outbox_aggregate_id_e07a2b46",
+        "table": "subscription_outbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"idx_subscription_outbox_aggregate_id_e07a2b46\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idx_subscription_outbox_aggregate_id_e07a2b46\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"idx_subscription_outbox_aggregate_id_e07a2b46\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"idx_subscription_outbox_aggregate_id_e07a2b46\"",
+        "sql": "CREATE INDEX \"idx_subscription_outbox_aggregate_id_e07a2b46\" ON \"public\".\"subscription_outbox\" (\"aggregate_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"idx_subscription_outbox_aggregate_id_e07a2b46\" exists on \"subscription_outbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"idx_subscription_outbox_aggregate_id_e07a2b46\"",
+          "i",
+          "I",
+          "\"public\".\"subscription_outbox\"",
+          "btree",
+          "[\"aggregate_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.subscription_outbox.idx_subscription_outbox_status_created_at_1bbe8adf",
+    "label": "Create index \"idx_subscription_outbox_status_created_at_1bbe8adf\" on \"subscription_outbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "idx_subscription_outbox_status_created_at_1bbe8adf",
+        "table": "subscription_outbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"idx_subscription_outbox_status_created_at_1bbe8adf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idx_subscription_outbox_status_created_at_1bbe8adf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"idx_subscription_outbox_status_created_at_1bbe8adf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"idx_subscription_outbox_status_created_at_1bbe8adf\"",
+        "sql": "CREATE INDEX \"idx_subscription_outbox_status_created_at_1bbe8adf\" ON \"public\".\"subscription_outbox\" (\"status\", \"created_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"idx_subscription_outbox_status_created_at_1bbe8adf\" exists on \"subscription_outbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"idx_subscription_outbox_status_created_at_1bbe8adf\"",
+          "i",
+          "I",
+          "\"public\".\"subscription_outbox\"",
+          "btree",
+          "[\"status\",\"created_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.subscription_outbox.idx_subscription_outbox_status_locked_at_aba4e192",
+    "label": "Create index \"idx_subscription_outbox_status_locked_at_aba4e192\" on \"subscription_outbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "idx_subscription_outbox_status_locked_at_aba4e192",
+        "table": "subscription_outbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"idx_subscription_outbox_status_locked_at_aba4e192\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idx_subscription_outbox_status_locked_at_aba4e192\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"idx_subscription_outbox_status_locked_at_aba4e192\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"idx_subscription_outbox_status_locked_at_aba4e192\"",
+        "sql": "CREATE INDEX \"idx_subscription_outbox_status_locked_at_aba4e192\" ON \"public\".\"subscription_outbox\" (\"status\", \"locked_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"idx_subscription_outbox_status_locked_at_aba4e192\" exists on \"subscription_outbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"idx_subscription_outbox_status_locked_at_aba4e192\"",
+          "i",
+          "I",
+          "\"public\".\"subscription_outbox\"",
+          "btree",
+          "[\"status\",\"locked_at\"]"
+        ]
+      }
+    ]
+  }
+]
