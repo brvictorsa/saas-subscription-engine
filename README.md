@@ -156,7 +156,7 @@ RABBITMQ_TEST_URL="amqp://<user>:<password>@localhost:5672" npx vitest run src/i
 
 ## Próximos Passos Planejados na Evolução do Projeto
 
-* **Implementação do padrão `Transactional Outbox`** para evitar o problema de *dual write* nos casos de usos de 'Criação de Assinatura' e 'Cancelamento de Assinatura' usando uma transação e gravando os eventos em uma tabela `outbox` no banco de dados.
+* **Implementação do padrão `Transactional Outbox`** para evitar o problema de *dual write* nos casos de usos de 'Criação de Assinatura' e 'Cancelamento de Assinatura' usando uma transação e gravando os eventos em uma tabela `outbox` no banco de dados. ==(em andamento)==
 
 * **Implementação do worker (relay/envio assíncrono)** para fazer a leitura dos eventos pendentes na tabela `outbox` e realizar a emissão (dispatch) para o broker de mensagens. Com a confirmação do recebimento pelo broker, o evento é marcado publicado. 
 
